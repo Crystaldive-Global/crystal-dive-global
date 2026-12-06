@@ -66,6 +66,23 @@
     }
   });
 
+  // Bring the existing 500+ gemology reference records into the searchable library.
+  // Missing SG/hardness are deliberately left unknown rather than fabricated.
+  if (typeof ALL_GEMS !== "undefined" && Array.isArray(ALL_GEMS)) {
+    const existingNames = new Set(MINERALS.map(m => String(m.name).trim().toLowerCase()));
+    ALL_GEMS.forEach(g => {
+      const key = String(g.name || "").trim().toLowerCase();
+      if (!key || existingNames.has(key)) return;
+      MINERALS.push({
+        name:g.name, sg_min:null, sg_max:null, hardness:null, color:g.color || "Not recorded",
+        formula:"Not recorded in legacy gemology dataset", category:"Gemstone",
+        ri:g.ri, biref:g.biref, fluor:g.fluor, crystalSystem:g.system,
+        sourceNote:"Imported from the app's existing gemology reference list. SG, hardness and formula are not supplied in that record and must be independently verified."
+      });
+      existingNames.add(key);
+    });
+  }
+
   function esc(v) { return String(v == null ? "Not recorded" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
   function refreshCategoryOptions() {
     const el = document.getElementById("catFilter");
@@ -89,15 +106,15 @@
       return (!q || hay.includes(q)) && (!cat || (m.category || "Gemstone") === cat) &&
         (!color || String(m.color || "").toLowerCase().includes(color)) &&
         [hMin,hMax,sMin,sMax].every(v => v === null || (Number.isFinite(v) && v >= 0)) &&
-        (hMin === null || m.hardness >= hMin) && (hMax === null || m.hardness <= hMax) &&
-        (sMin === null || m.sg_max >= sMin) && (sMax === null || m.sg_min <= sMax);
+        (hMin === null || (m.hardness != null && m.hardness >= hMin)) && (hMax === null || (m.hardness != null && m.hardness <= hMax)) &&
+        (sMin === null || (m.sg_min != null && m.sg_max != null && m.sg_max >= sMin)) && (sMax === null || (m.sg_min != null && m.sg_max != null && m.sg_min <= sMax));
     });
     const listEl = byId("libList");
     if (!listEl) { if (originalRender) originalRender(); return; }
     listEl.innerHTML = list.length ? '<p class="mini">Showing ' + Math.min(list.length,150) + ' of ' + list.length + ' matching entries (' + MINERALS.length + ' total entries; mixed gem, mineral and ore records).</p>' +
       list.slice(0,150).map(m => {
         const i=MINERALS.indexOf(m);
-        return '<div style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)"><b>' + esc(m.name) + '</b> <span style="color:var(--gold)">SG ' + esc(m.sg_min) + '–' + esc(m.sg_max) + '</span><br><span class="mini">' + esc(m.category || "Gemstone") + ' • Hardness ' + esc(m.hardness) + ' • ' + esc(m.color) + ' • ' + esc(m.formula) + '</span>' +
+        return '<div style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)"><b>' + esc(m.name) + '</b> <span style="color:var(--gold)">SG ' + (m.sg_min == null || m.sg_max == null ? 'Not recorded' : esc(m.sg_min) + '–' + esc(m.sg_max)) + '</span><br><span class="mini">' + esc(m.category || "Gemstone") + ' • Hardness ' + esc(m.hardness == null ? 'Not recorded' : m.hardness) + ' • ' + esc(m.color) + ' • ' + esc(m.formula) + '</span>' +
           (m.uses ? '<p class="mini"><b>Uses:</b> ' + esc(m.uses) + '</p>' : '') +
           '<button class="btn ghost" style="margin-top:6px;padding:6px 10px" onclick="viewGemByIndex(' + i + ')">View profile</button></div>';
       }).join("") + (list.length>150?'<p class="mini">Showing first 150 matches. Narrow your search.</p>':'') : '<p class="mini">No matching mineral records. Try changing your search or filters.</p>';
@@ -105,19 +122,23 @@
     if (count) count.textContent = MINERALS.length + " Mineral / Gem Reference Entries";
   };
 
-  const originalProfile = window.viewGemByIndex;
   window.viewGemByIndex = function(index) {
-    if (originalProfile) originalProfile(index);
     const m=MINERALS[index], el=document.getElementById("gemProfile");
     if (!m || !el) return;
-    const extra = '<p><b>Record type:</b> ' + esc(m.category || "Gemstone") + '</p>' +
-      (m.uses ? '<p><b>Industrial / practical uses:</b> ' + esc(m.uses) + '</p>' : '') +
-      '<p class="mini"><b>Data quality:</b> ' + esc(m.sourceNote || "Legacy app entry; independently verify values against a recognized gemological or mineralogical reference.") + '</p>';
-    const close = el.innerHTML.indexOf('Compare with SG test');
-    if (close >= 0) {
-      const buttonStart = el.innerHTML.lastIndexOf('<button', close);
-      if (buttonStart >= 0) el.innerHTML = el.innerHTML.slice(0,buttonStart) + extra + el.innerHTML.slice(buttonStart);
-    }
+    el.innerHTML='<div class="result" style="margin-top:14px"><h3>'+esc(m.name)+'</h3>'+
+      '<p><b>Record type:</b> '+esc(m.category || "Gemstone")+'</p>'+
+      '<p><b>Specific gravity:</b> '+(m.sg_min == null || m.sg_max == null ? 'Not recorded' : esc(m.sg_min)+'–'+esc(m.sg_max))+'</p>'+
+      '<p><b>Hardness:</b> '+esc(m.hardness == null ? 'Not recorded' : m.hardness)+' Mohs</p>'+
+      '<p><b>Colour:</b> '+esc(m.color)+'</p><p><b>Formula / composition:</b> '+esc(m.formula)+'</p>'+
+      (m.ri != null ? '<p><b>Refractive index (reference):</b> '+esc(m.ri)+'</p>' : '')+
+      (m.biref != null ? '<p><b>Birefringence (reference):</b> '+esc(m.biref)+'</p>' : '')+
+      (m.fluor ? '<p><b>Fluorescence (reference):</b> '+esc(m.fluor)+'</p>' : '')+
+      (m.crystalSystem ? '<p><b>Crystal system:</b> '+esc(m.crystalSystem)+'</p>' : '')+
+      (m.uses ? '<p><b>Industrial / practical uses:</b> '+esc(m.uses)+'</p>' : '')+
+      '<p class="mini"><b>Data quality:</b> '+esc(m.sourceNote || "Legacy reference entry; verify values against a recognized gemological or mineralogical source.")+'</p>'+
+      (m.sg_min != null && m.sg_max != null ? '<button class="btn" onclick="setLibrarySGNote('+index+')">Compare with SG test →</button>' : '<p class="mini">SG comparison is unavailable because this entry has no verified SG range.</p>')+
+      '<button class="btn ghost" onclick="document.getElementById(\'gemProfile\').innerHTML=\'\'">Close profile</button></div>';
+    el.scrollIntoView({behavior:"smooth",block:"nearest"});
   };
 
   function installVisionControls() {
