@@ -106,7 +106,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:24px;line-hei
 </section>
 <section id="collection">
 <div class="card"><h3>🗂️ My Collection + Saved Results</h3><p>Saved on this device only. No account needed. Privacy-first.</p>
-<div id="savedList"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" onclick="saveResult()">Save Latest Result</button><button class="btn ghost" onclick="exportSaved()">Export CSV</button><button class="btn ghost" onclick="clearSaved()">Clear All</button></div><button class="btn ghost" onclick="clearSaved()">Clear All</button>
+<div id="savedList"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" onclick="saveResult()">Save Latest Result</button><button class="btn ghost" onclick="exportSaved()">Export CSV</button><button class="btn ghost" onclick="clearSaved()">Clear All</button></div>
 </div>
 </section>
 <section id="checklist">
@@ -700,25 +700,23 @@ const ALL_GEMS = [
 const CD_GEMS = [...new Map(ALL_GEMS.map(g => [g.name.toLowerCase().trim(), g])).values()];
 
 function cdIdentify(){
- const ri = parseFloat(document.getElementById('cd-ri').value);
- const biref = parseFloat(document.getElementById('cd-biref').value);
- const fluor = document.getElementById('cd-fluor').value;
- const color = document.getElementById('cd-color').value;
- const system = document.getElementById('cd-system').value;
- let scored = CD_GEMS.map(function(g){
-  let score = 0;
-  if(!isNaN(ri)) score += Math.max(0, 40 - Math.abs(g.ri - ri)*200);
-  if(!isNaN(biref)) score += Math.max(0, 25 - Math.abs((g.biref||0) - biref)*500);
-  if(fluor && (g.fluor||"").toLowerCase().includes(fluor.toLowerCase())) score += 15;
-  if(color && (g.color||"").toLowerCase().includes(color.toLowerCase())) score += 10;
-  if(system && system.toLowerCase().includes((g.system||"").toLowerCase())) score += 10;
-  return {name:g.name, ri:g.ri, score:Math.round(score)};
- });
- scored.sort(function(a,b){ return b.score - a.score; });
- scored = scored.slice(0,3);
- let html = "";
- for(let i=0;i<scored.length;i++){ html += "<div style='background:#1e293b;padding:12px;border-radius:10px;margin-top:8px'><b>#"+(i+1)+" "+scored[i].name+" - "+scored[i].score+"% Match</b><br><span style='font-size:12px;opacity:.8'>RI "+scored[i].ri+"</span></div>"; }
- document.getElementById('cd-results').innerHTML = html;
+ const out=document.getElementById('cd-results');
+ const riRaw=document.getElementById('cd-ri').value.trim(), birefRaw=document.getElementById('cd-biref').value.trim();
+ const ri=riRaw===''?null:Number(riRaw), biref=birefRaw===''?null:Number(birefRaw);
+ const fluor=document.getElementById('cd-fluor').value, color=document.getElementById('cd-color').value, system=document.getElementById('cd-system').value;
+ if(ri===null&&biref===null&&!fluor&&!color&&!system){out.innerHTML='<p>Enter at least one measured property before identifying.</p>';return;}
+ if(ri!==null&&(!Number.isFinite(ri)||ri<1||ri>3)){out.innerHTML='<p>Refractive index must be between 1 and 3.</p>';return;}
+ if(biref!==null&&(!Number.isFinite(biref)||biref<0||biref>1)){out.innerHTML='<p>Birefringence must be between 0 and 1.</p>';return;}
+ const scored=CD_GEMS.map(g=>{
+  let earned=0,possible=0;
+  if(ri!==null){possible+=40;earned+=Math.max(0,40-Math.abs(g.ri-ri)*200);}
+  if(biref!==null){possible+=25;earned+=Math.max(0,25-Math.abs((g.biref||0)-biref)*500);}
+  if(fluor){possible+=15;if((g.fluor||'').toLowerCase().includes(fluor.toLowerCase()))earned+=15;}
+  if(color){possible+=10;if((g.color||'').toLowerCase().includes(color.toLowerCase()))earned+=10;}
+  if(system){possible+=10;if(system.toLowerCase().includes((g.system||'').toLowerCase()))earned+=10;}
+  return {name:g.name,ri:g.ri,score:possible?Math.round(earned/possible*100):0};
+ }).sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name)).slice(0,5);
+ out.innerHTML=scored.map((g,i)=>'<div style="background:#1e293b;padding:12px;border-radius:10px;margin-top:8px"><b>#'+(i+1)+' '+escapeHTML(g.name)+' — '+g.score+'% property match</b><br><span style="font-size:12px;opacity:.8">RI '+g.ri+'</span></div>').join('')+'<p style="font-size:12px;opacity:.8;margin-top:12px">This is a ranking against the app reference data, not a probability of identity. Confirm with additional gemological tests; reference values should be independently verified.</p>';
 }
 </script>
 </body>
