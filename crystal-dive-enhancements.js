@@ -151,6 +151,8 @@
       '<label for="cdVisionEndpoint">Vision API endpoint (HTTPS)</label><input id="cdVisionEndpoint" type="url" placeholder="https://your-secure-service.example/analyze">' +
       '<button class="btn" id="cdVisionRun" type="button">Analyze photo with AI</button><div id="cdVisionStatus" class="mini" aria-live="polite"></div>';
     quality.insertAdjacentElement("afterend",panel);
+    const endpointField = document.getElementById("cdVisionEndpoint");
+    if (endpointField && typeof location !== "undefined" && location.protocol === "https:") endpointField.value = location.origin + "/api/mineral-vision";
     document.getElementById("cdVisionRun").addEventListener("click", runVision);
   }
   async function runVision() {
