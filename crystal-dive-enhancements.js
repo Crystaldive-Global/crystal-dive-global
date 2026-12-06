@@ -57,11 +57,11 @@
     ["Zinnwaldite","2.9","3.2",3.5,"Brown, bronze","Li-bearing mica group","Ore / Industrial Feedstock","Lithium-bearing mineral; confirm composition analytically"],
     ["Chrysotile","2.4","2.6",2.5,"White, green","Mg3Si2O5(OH)4","Hazardous Mineral","Asbestos fibre; serious inhalation hazard—do not handle or disturb"]
   ];
-  const seen = new Set((window.MINERALS || []).map(m => String(m.name).trim().toLowerCase()));
+  const seen = new Set((MINERALS || []).map(m => String(m.name).trim().toLowerCase()));
   industrial.forEach(r => {
     const key = r[0].toLowerCase();
     if (!seen.has(key)) {
-      window.MINERALS.push({name:r[0],sg_min:Number(r[1]),sg_max:Number(r[2]),hardness:Number(r[3]),color:r[4],formula:r[5],category:r[6],uses:r[7],sourceNote:"Typical handbook range; specimen composition and reference source can vary. Verify before professional or commercial decisions."});
+      MINERALS.push({name:r[0],sg_min:Number(r[1]),sg_max:Number(r[2]),hardness:Number(r[3]),color:r[4],formula:r[5],category:r[6],uses:r[7],sourceNote:"Typical handbook range; specimen composition and reference source can vary. Verify before professional or commercial decisions."});
       seen.add(key);
     }
   });
@@ -71,7 +71,7 @@
     const el = document.getElementById("catFilter");
     if (!el) return;
     const selected = el.value;
-    const cats = Array.from(new Set(window.MINERALS.map(m => m.category || "Gemstone"))).sort();
+    const cats = Array.from(new Set(MINERALS.map(m => m.category || "Gemstone"))).sort();
     el.innerHTML = '<option value="">All Categories</option>' + cats.map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join("");
     el.value = cats.includes(selected) ? selected : "";
   }
@@ -84,7 +84,7 @@
     const color = (byId("libColor")?.value || "").toLowerCase();
     const num = id => byId(id)?.value === "" || !byId(id) ? null : Number(byId(id).value);
     const hMin=num("hardMin"),hMax=num("hardMax"),sMin=num("sgMinFilter"),sMax=num("sgMaxFilter");
-    const list = window.MINERALS.filter(m => {
+    const list = MINERALS.filter(m => {
       const hay = [m.name,m.color,m.formula,m.category,m.uses,m.sourceNote].join(" ").toLowerCase();
       return (!q || hay.includes(q)) && (!cat || (m.category || "Gemstone") === cat) &&
         (!color || String(m.color || "").toLowerCase().includes(color)) &&
@@ -94,21 +94,21 @@
     });
     const listEl = byId("libList");
     if (!listEl) { if (originalRender) originalRender(); return; }
-    listEl.innerHTML = list.length ? '<p class="mini">Showing ' + Math.min(list.length,150) + ' of ' + list.length + ' matching entries (' + window.MINERALS.length + ' total entries; mixed gem, mineral and ore records).</p>' +
+    listEl.innerHTML = list.length ? '<p class="mini">Showing ' + Math.min(list.length,150) + ' of ' + list.length + ' matching entries (' + MINERALS.length + ' total entries; mixed gem, mineral and ore records).</p>' +
       list.slice(0,150).map(m => {
-        const i=window.MINERALS.indexOf(m);
+        const i=MINERALS.indexOf(m);
         return '<div style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)"><b>' + esc(m.name) + '</b> <span style="color:var(--gold)">SG ' + esc(m.sg_min) + '–' + esc(m.sg_max) + '</span><br><span class="mini">' + esc(m.category || "Gemstone") + ' • Hardness ' + esc(m.hardness) + ' • ' + esc(m.color) + ' • ' + esc(m.formula) + '</span>' +
           (m.uses ? '<p class="mini"><b>Uses:</b> ' + esc(m.uses) + '</p>' : '') +
           '<button class="btn ghost" style="margin-top:6px;padding:6px 10px" onclick="viewGemByIndex(' + i + ')">View profile</button></div>';
       }).join("") + (list.length>150?'<p class="mini">Showing first 150 matches. Narrow your search.</p>':'') : '<p class="mini">No matching mineral records. Try changing your search or filters.</p>';
     const count = document.getElementById("countLabel");
-    if (count) count.textContent = window.MINERALS.length + " Mineral / Gem Reference Entries";
+    if (count) count.textContent = MINERALS.length + " Mineral / Gem Reference Entries";
   };
 
   const originalProfile = window.viewGemByIndex;
   window.viewGemByIndex = function(index) {
     if (originalProfile) originalProfile(index);
-    const m=window.MINERALS[index], el=document.getElementById("gemProfile");
+    const m=MINERALS[index], el=document.getElementById("gemProfile");
     if (!m || !el) return;
     const extra = '<p><b>Record type:</b> ' + esc(m.category || "Gemstone") + '</p>' +
       (m.uses ? '<p><b>Industrial / practical uses:</b> ' + esc(m.uses) + '</p>' : '') +
@@ -155,11 +155,11 @@
       matches.innerHTML='<h4>AI visual candidates</h4>' + candidates.map(c=>{
         const score=Number(c.confidence);
         const pct=Number.isFinite(score)?Math.round(Math.max(0,Math.min(1,score))*100):null;
-        const m=window.MINERALS.find(x=>x.name.toLowerCase()===c.name.toLowerCase());
+        const m=MINERALS.find(x=>x.name.toLowerCase()===c.name.toLowerCase());
         return '<div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)"><b>'+esc(c.name)+'</b>'+(pct===null?'':' • '+pct+'% model score')+
           (c.explanation?'<p class="mini">'+esc(c.explanation)+'</p>':'')+
           (Array.isArray(c.visual_features)&&c.visual_features.length?'<p class="mini"><b>Visible cues:</b> '+esc(c.visual_features.join(", "))+'</p>':'')+
-          (m?'<button class="btn ghost" onclick="openCameraMatch('+window.MINERALS.indexOf(m)+')">Open library profile</button>':'<p class="mini">No exact library entry found for this returned name.</p>')+'</div>';
+          (m?'<button class="btn ghost" onclick="openCameraMatch('+MINERALS.indexOf(m)+')">Open library profile</button>':'<p class="mini">No exact library entry found for this returned name.</p>')+'</div>';
       }).join("") + '<p class="mini">'+esc(payload.limitations || "Visual scores are model outputs, not calibrated probabilities. Confirm with SG, hardness, RI, cleavage, streak and laboratory analysis as appropriate.")+'</p>';
     } catch(err) {
       status.textContent="AI analysis unavailable: " + String(err && err.message || err) + ". Check endpoint, network, CORS and server logs.";
