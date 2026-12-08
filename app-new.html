@@ -109,6 +109,15 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:24px;line-hei
 <label for="cameraFile">Take a photo or choose an image</label><input id="cameraFile" type="file" accept="image/jpeg,image/png,image/webp,image/*" capture="environment" onchange="previewImg(event)">
 <div id="preview"></div>
 <div id="cameraQuality" class="mini" aria-live="polite"></div>
+<div class="result" style="margin-top:14px">
+<h3>🤖 AI Vision Analysis</h3>
+<p class="mini">Optional server-side image analysis. Results are preliminary visual suggestions, not confirmed gem identification.</p>
+<label for="visionEndpoint">Vision API endpoint (HTTPS)</label>
+<input id="visionEndpoint" type="url" value="https://crystal-dive-global.vercel.app/api/vision/analyze" autocomplete="url" spellcheck="false">
+<button class="btn" id="visionAnalyzeBtn" type="button" onclick="analyzeCameraWithAI()">Analyze photo with AI</button>
+<div id="visionStatus" class="mini" role="status" aria-live="polite">Choose or capture a specimen photo first.</div>
+<div id="visionResult" aria-live="polite"></div>
+</div>
 <label for="scanColor">Observed colour (choose what you see)</label><select id="scanColor"><option value="">Select colour...</option><option>Red</option><option>Pink</option><option>Blue</option><option>Green</option><option>Yellow</option><option>Orange</option><option>Purple</option><option>White</option><option>Black</option><option>Brown</option><option>Colorless</option><option>Colourless</option></select>
 <button class="btn" onclick="matchCameraCandidates()">Find possible colour matches →</button>
 <div id="cameraMatches" aria-live="polite"></div>
@@ -176,6 +185,30 @@ function setLibrarySGNote(index){const m=MINERALS[index];if(!m)return;window._cd
 function openCameraMatch(index){const m=MINERALS[index];if(!m)return;show('library');const search=document.getElementById('search');if(search)search.value=m.name;renderLibrary();viewGemByIndex(index);}
 function viewGemByIndex(index){const m=MINERALS[index];if(!m)return;const el=document.getElementById('gemProfile');if(!el)return;el.innerHTML='<div class="result" style="margin-top:14px"><h3>'+escapeHTML(m.name)+'</h3><p><b>Specific gravity:</b> '+escapeHTML(String(m.sg_min))+'–'+escapeHTML(String(m.sg_max))+'</p><p><b>Hardness:</b> '+escapeHTML(String(m.hardness))+' Mohs</p><p><b>Colour:</b> '+escapeHTML(m.color)+'</p><p><b>Formula / composition:</b> '+escapeHTML(m.formula||'Not recorded')+'</p><p class="mini">Reference ranges can vary by composition and specimen. These values are not a certificate or standalone proof of identity. Verify against a reputable gemological reference.</p><button class="btn" onclick="setLibrarySGNote('+index+')">Compare with SG test →</button><button class="btn ghost" onclick="document.getElementById(\'gemProfile\').innerHTML=\'\'">Close profile</button></div>';el.scrollIntoView({behavior:'smooth',block:'nearest'});}
 function previewImg(e){const f=e.target.files&&e.target.files[0];const preview=document.getElementById('preview'),quality=document.getElementById('cameraQuality'),matches=document.getElementById('cameraMatches');if(!f)return;if(!f.type||!f.type.startsWith('image/')){quality.textContent='Please choose a supported image file.';e.target.value='';return;}if(f.size>12*1024*1024){quality.textContent='Image is larger than 12 MB. Choose a smaller image.';e.target.value='';return;}if(cdCameraObjectUrl)URL.revokeObjectURL(cdCameraObjectUrl);cdCameraObjectUrl=URL.createObjectURL(f);preview.innerHTML='<img id="cameraPreviewImage" alt="Selected gemstone photo preview" src="'+cdCameraObjectUrl+'" style="width:100%;max-height:420px;object-fit:contain;border-radius:16px;margin-top:12px"><button class="btn ghost" onclick="resetCameraScan()">Remove photo</button>';if(matches)matches.innerHTML='';quality.textContent='Checking image dimensions and overall brightness…';const img=new Image();img.onload=()=>{const notes=[];if(img.naturalWidth<600||img.naturalHeight<600)notes.push('Low resolution; retake closer if possible.');else notes.push('Resolution check passed.');try{const c=document.createElement('canvas');c.width=Math.min(100,img.naturalWidth);c.height=Math.min(100,img.naturalHeight);const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,c.width,c.height);const data=ctx.getImageData(0,0,c.width,c.height).data;let total=0;for(let i=0;i<data.length;i+=4)total+=(data[i]+data[i+1]+data[i+2])/3;const brightness=total/(data.length/4);if(brightness<45)notes.push('Image appears very dark; use brighter diffuse light.');else if(brightness>225)notes.push('Image may be overexposed; reduce glare or brightness.');else notes.push('Average brightness looks reasonable.');}catch(err){notes.push('Brightness check unavailable on this browser.');}notes.push('Automatic blur, exact focus, and gemstone identity are not verified by these checks.');quality.textContent=notes.join(' ');};img.onerror=()=>{quality.textContent='The image could not be read. Try another image.';};img.src=cdCameraObjectUrl;}
+async function analyzeCameraWithAI(){
+ const fileInput=document.getElementById('cameraFile'), endpointInput=document.getElementById('visionEndpoint');
+ const status=document.getElementById('visionStatus'), result=document.getElementById('visionResult'), button=document.getElementById('visionAnalyzeBtn');
+ const file=fileInput&&fileInput.files&&fileInput.files[0];
+ if(!file){status.textContent='Choose or capture a specimen photo first.';return;}
+ if(!file.type||!file.type.startsWith('image/')){status.textContent='Please choose a valid image file.';return;}
+ if(file.size>10*1024*1024){status.textContent='Image exceeds the 10 MB AI limit. Choose a smaller photo.';return;}
+ let endpoint=(endpointInput.value||'').trim();
+ try { const parsed=new URL(endpoint); if(parsed.protocol!=='https:'){throw new Error('Use a secure HTTPS API endpoint.');} }
+ catch(err){status.textContent=err.message||'Enter a valid HTTPS vision API endpoint.';return;}
+ status.textContent='Uploading photo securely for preliminary AI analysis…'; result.innerHTML=''; button.disabled=true; button.textContent='Analyzing…';
+ try{
+  const form=new FormData(); form.append('image',file,file.name||'specimen-image');
+  const response=await fetch(endpoint,{method:'POST',body:form,headers:{'Accept':'application/json'}});
+  let data; try{data=await response.json();}catch(e){data={detail:'The API returned an unreadable response.'};}
+  if(!response.ok){throw new Error(typeof data.detail==='string'?data.detail:'AI analysis failed (HTTP '+response.status+').');}
+  if(!data||typeof data.analysis!=='string'||!data.analysis.trim()){throw new Error('The API did not return an analysis.');}
+  const safe=escapeHTML(data.analysis).replace(/\n/g,'<br>');
+  result.innerHTML='<div class="result"><h4>Preliminary visual observations</h4><p>'+safe+'</p><p class="mini">'+escapeHTML(data.disclaimer||'Visual guidance only; laboratory confirmation is required.')+'</p></div>';
+  status.textContent='AI analysis received'+(data.model?' using '+data.model:'')+'.';
+ }catch(err){
+  status.textContent='AI analysis unavailable: '+(err&&err.message?err.message:'Network error. Check the endpoint and try again.');
+ }finally{button.disabled=false;button.textContent='Analyze photo with AI';}
+}
 function matchCameraCandidates(){const color=(document.getElementById('scanColor').value||'').toLowerCase(),out=document.getElementById('cameraMatches');if(!color){out.innerHTML='<p class="warn">Choose the stone’s observed colour first. This guided match does not analyze the image itself.</p>';return;}const results=MINERALS.filter(m=>String(m.color).toLowerCase().includes(color)).slice(0,12);out.innerHTML='<h4>Possible reference matches for '+escapeHTML(color)+'</h4><p class="mini">Based on your selected colour and library descriptions only—not AI image recognition.</p>'+(results.length?results.map(m=>'<div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)"><b>'+escapeHTML(m.name)+'</b> • SG '+escapeHTML(String(m.sg_min))+'–'+escapeHTML(String(m.sg_max))+'<br><span class="mini">Hardness '+escapeHTML(String(m.hardness))+' • '+escapeHTML(m.color)+'</span><br><button class="btn ghost" onclick="openCameraMatch('+MINERALS.indexOf(m)+')">Open library profile</button></div>').join(''):'<p>No entries matched this colour in the current reference data. Try a nearby colour or search the library.');}
 function resetCameraScan(){const input=document.getElementById('cameraFile');if(input)input.value='';if(cdCameraObjectUrl){URL.revokeObjectURL(cdCameraObjectUrl);cdCameraObjectUrl=null;}document.getElementById('preview').innerHTML='';document.getElementById('cameraQuality').textContent='';document.getElementById('cameraMatches').innerHTML='';document.getElementById('scanColor').value='';}
 
