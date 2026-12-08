@@ -143,7 +143,7 @@
 
   function installVisionControls() {
     const quality=document.getElementById("cameraQuality"), matches=document.getElementById("cameraMatches");
-    if (!quality || !matches || document.getElementById("cdVisionEndpoint")) return;
+    if (!quality || !matches || document.getElementById("visionEndpoint") || document.getElementById("cdVisionEndpoint")) return;
     const panel=document.createElement("div");
     panel.className="result";
     panel.style.marginTop="12px";
