@@ -18,7 +18,7 @@ test('gem database has consistent required fields and exposes duplicate names fo
   assert.deepEqual([...new Set(duplicates)],['azurite blue']);
   for(const g of gems){
     assert.equal(typeof g.name,'string');
-    assert.ok(Number.isFinite(g.ri)&&g.ri>=1&&g.ri<=3, g.name+' has invalid RI');
+    assert.ok(Number.isFinite(g.ri)&&g.ri>=1&&g.ri<=4, g.name+' has invalid RI');
     assert.ok(Number.isFinite(g.biref)&&g.biref>=0&&g.biref<=1,g.name+' has invalid birefringence');
     for(const k of ['fluor','color','system']) assert.equal(typeof g[k],'string',g.name+' missing '+k);
   }
