@@ -30,3 +30,23 @@ test('same units are required; scale invariance is preserved for same-unit weigh
   const b=core.sgFromWeights(10000,6250,20,20);
   assert.ok(Math.abs(a-b)<1e-12);
 });
+
+test('jewelry composition separates crystal and metal mass in grams',()=>{
+  const r=core.jewelryComposition(10,8,0,20,1,2.65,'g');
+  assert.ok(r);
+  assert.equal(r.crystalMassG,1);
+  assert.equal(r.metalMassG,9);
+  assert.ok(r.totalVolume>0 && r.crystalVolume>0 && r.metalVolume>0);
+  assert.ok(r.metalSG>0);
+});
+test('jewelry composition converts carats to grams',()=>{
+  const r=core.jewelryComposition(10,8,0,20,5,2.65,'ct');
+  assert.ok(r);
+  assert.equal(r.crystalMassG,1);
+  assert.equal(r.metalMassG,9);
+});
+test('jewelry composition rejects impossible crystal mass and volume',()=>{
+  assert.equal(core.jewelryComposition(10,8,0,20,60,2.65,'ct'),null);
+  assert.equal(core.jewelryComposition(10,9.9,0,20,2,2.65,'g'),null);
+  assert.equal(core.jewelryComposition(10,8,0,20,1,0,'g'),null);
+});
