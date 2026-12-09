@@ -31,7 +31,30 @@
     const result=(airMass/buoyantMass)*density;
     return Number.isFinite(result) && result>0 ? result : null;
   }
-  const api=Object.freeze({waterDensity,sgFromWeights});
+  function jewelryComposition(totalAirMass, apparentWaterMass, threadMass, tempC, crystalWeight, crystalSG, weightUnit) {
+    if (![totalAirMass,apparentWaterMass,threadMass,tempC,crystalWeight,crystalSG].every(Number.isFinite)) return null;
+    if (totalAirMass<=0 || apparentWaterMass<0 || threadMass<0 || crystalWeight<0) return null;
+    if (weightUnit!=='g' && weightUnit!=='ct') return null;
+    const crystalMassG=weightUnit==='ct'?crystalWeight*0.2:crystalWeight;
+    if (!Number.isFinite(crystalMassG) || crystalMassG>=totalAirMass) return null;
+    if (crystalMassG>0 && crystalSG<=0) return null;
+    if (crystalMassG===0 && crystalSG<0) return null;
+    const density=waterDensity(tempC);
+    if (density===null) return null;
+    const correctedWaterMass=apparentWaterMass-threadMass;
+    if (correctedWaterMass<0 || correctedWaterMass>=totalAirMass) return null;
+    const totalDisplacementMass=totalAirMass-correctedWaterMass;
+    const totalVolume=totalDisplacementMass/density;
+    const crystalVolume=crystalMassG===0?0:crystalMassG/crystalSG;
+    const metalMassG=totalAirMass-crystalMassG;
+    const metalVolume=totalVolume-crystalVolume;
+    if (![totalVolume,crystalVolume,metalMassG,metalVolume].every(Number.isFinite) || totalVolume<=0 || metalMassG<=0 || metalVolume<=0) return null;
+    const totalSG=totalAirMass/totalDisplacementMass*density;
+    const metalSG=metalMassG/metalVolume;
+    if (![totalSG,metalSG].every(v=>Number.isFinite(v)&&v>0)) return null;
+    return Object.freeze({totalSG,crystalMassG,metalMassG,totalVolume,crystalVolume,metalVolume,metalSG,waterDensityGcm3:density});
+  }
+  const api=Object.freeze({waterDensity,sgFromWeights,jewelryComposition});
   root.CDScientificCore=api;
   if (typeof module!=='undefined' && module.exports) module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
