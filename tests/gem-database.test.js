@@ -4,6 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
+
 test('gem database has consistent required fields and exposes duplicate names for remediation',()=>{
   const source=fs.readFileSync(path.join(__dirname,'..','gems-database.js'),'utf8');
   const gems=vm.runInNewContext(source+'\n;ALL_GEMS');
@@ -11,8 +12,9 @@ test('gem database has consistent required fields and exposes duplicate names fo
   assert.ok(gems.length>=500,'expected large reference library');
   const required=['name','ri','biref','fluor','color','system'];
   const missing=gems.filter(g=>required.some(k=>!(k in g)));
-  assert.deepEqual(missing.map(g=>g.name),[]);
-  const duplicates=gems.map(g=>String(g.name).trim().toLowerCase()).filter((n,i,a)=>a.indexOf(n)!==i);
+  assert.equal(missing.length,0,'records missing required fields: '+missing.map(g=>g.name).join(', '));
+  const names=gems.map(g=>String(g.name).trim().toLowerCase());
+  const duplicates=names.filter((n,i,a)=>a.indexOf(n)!==i);
   assert.deepEqual([...new Set(duplicates)],['azurite blue']);
   for(const g of gems){
     assert.equal(typeof g.name,'string');
