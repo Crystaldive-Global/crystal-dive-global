@@ -3,7 +3,7 @@ import json
 import os
 
 import httpx
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="Crystaldive Global")
@@ -51,7 +51,7 @@ def health():
 
 
 @app.post("/api/mineral-vision")
-async def mineral_vision(image: UploadFile = File(...), task: str = "mineral-identification", catalog: str = "gemological-and-industrial-minerals"):
+async def mineral_vision(image: UploadFile = File(...), task: str = Form("mineral-identification"), catalog: str = Form("gemological-and-industrial-minerals")):
     """Return evidence-labelled visual candidates. Requires a server-side OPENAI_API_KEY."""
     if task != "mineral-identification":
         raise HTTPException(status_code=400, detail="Unsupported analysis task.")
