@@ -17,3 +17,9 @@ jobs:
           node-version: 20
       - name: Run regression tests
         run: npm test
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check backend Python syntax
+        run: python -m py_compile backend/app/main.py
