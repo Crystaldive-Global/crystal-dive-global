@@ -51,6 +51,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:24px;line-hei
 <button onclick="show('collection')" id="t-collection">🗂️ My Collection</button>
 <button onclick="show('checklist')" id="t-checklist">✅ Fake vs Real</button>
 <button onclick="show('guide')" id="t-guide">📖 Guide & FAQ</button>
+<button onclick="show('field')" id="t-field">🧭 Field Notebook</button>
+<button onclick="show('occurrences')" id="t-occurrences">🌍 Global Occurrences</button>
 <button onclick="show('about')" id="t-about">ℹ️ About • Legal • Contact</button>
 </div>
 <section id="sg" class="active">
@@ -134,6 +136,33 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:24px;line-hei
 <section id="guide">
 <div class="card"><h3>📖 How To Do SG Test Guide - Standard Method</h3><p>Zero scale with calibration weight • Use 0.01g scale • Use distilled water • Measure water temperature • Use thin thread, weigh thread in water separately • Stone fully submerged, not touching sides or bottom • Remove all bubbles with soft brush • Weigh air, then water • Repeat second time • If two SG results differ by more than 0.05, re-test • SG = Air / (Air - Water corrected for thread and water density)</p></div>
 <div class="card"><h3>❓ FAQ + ⚖️ How To Weigh Correctly</h3><p><b>Why is SG different each time?</b> Bubbles, temperature, thread weight, touching container.<br><b>Can SG prove real diamond?</b> No alone. SG + hardness + thermal test + lab certificate.<br><b>Do I need lab?</b> For high value stones, yes - GIA / IGI lab.</p></div>
+</section>
+<section id="field">
+<div class="card"><h3>🧭 Offline Geological Field Notebook</h3><p>Create and manage field observations without signing in. Records are saved locally on this device; they are not automatically uploaded or synchronized. Export regularly to back them up.</p><p id="fieldRecordCount" class="mini" aria-live="polite">Loading local records…</p>
+<form id="fieldRecordForm">
+<label for="fieldId">Sample ID (leave blank to generate)</label><input id="fieldId" autocomplete="off" placeholder="e.g. CDG-2026-001">
+<label for="fieldDate">Observation date</label><input id="fieldDate" type="date">
+<label for="fieldCountry">Country</label><input id="fieldCountry" autocomplete="country-name" placeholder="Country">
+<label for="fieldLocality">Locality / field site</label><input id="fieldLocality" placeholder="Site, district, basin or outcrop">
+<label for="fieldCoordinates">Coordinates (optional; enter manually)</label><input id="fieldCoordinates" placeholder="Latitude, longitude; datum if known">
+<label for="fieldLithology">Lithology / rock type</label><input id="fieldLithology" placeholder="e.g. basalt, schist, sandstone">
+<label for="fieldMinerals">Minerals / associations</label><input id="fieldMinerals" placeholder="Observed minerals; separate observations from interpretation">
+<label for="fieldObservations">Field observations</label><input id="fieldObservations" placeholder="Texture, structure, alteration, veins, contacts…">
+<label for="fieldNotes">Notes / sampling context</label><input id="fieldNotes" placeholder="Sample context, uncertainty, safety notes">
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="fieldSaveBtn" type="submit">Save field record</button><button class="btn ghost" type="button" onclick="CDFieldNotebook.exportJSON()">Export JSON backup</button><button class="btn ghost" type="button" onclick="CDFieldNotebook.exportCSV()">Export CSV</button><button class="btn ghost" type="button" onclick="document.getElementById('fieldRecordForm').reset();document.getElementById('fieldId').value='';document.getElementById('fieldDate').value=new Date().toISOString().slice(0,10);document.getElementById('fieldSaveBtn').textContent='Save field record'">Clear form</button></div>
+</form>
+<div class="result"><b>Field data quality reminder</b><p class="mini">Record what you observed separately from what you infer. Coordinates are optional and private by default. Browser storage can be cleared by the operating system or browser, so export backups. This is a field notebook, not a certified geological log.</p></div>
+<div id="fieldRecordsList"></div>
+</div>
+</section>
+<section id="occurrences">
+<div class="card"><h3>🌍 Global Mineral & Geological Occurrences</h3><p>Explore source-linked regional occurrence summaries from multiple world regions. The current starter set emphasizes documented coloured-stone sources; it is not exhaustive and does not determine the origin of an individual specimen. Broader mineral commodity and deposit datasets should be added with record-level provenance.</p>
+<label for="occSearch">Search mineral, commodity, country, region or geological context</label><input id="occSearch" type="search" placeholder="e.g. emerald, Australia, metamorphic" oninput="CDFieldNotebook.renderOccurrences()">
+<label for="occRegion">Filter by world region</label><select id="occRegion" onchange="CDFieldNotebook.renderOccurrences()"><option value="">All world regions</option><option>Africa</option><option>Asia</option><option>South America</option><option>Oceania</option><option>Europe / Asia</option></select>
+<p id="occurrenceCount" class="mini" aria-live="polite">Loading global occurrence index…</p>
+<div id="globalOccurrenceList"></div>
+<div class="result"><b>Global data sources for future expansion</b><p class="mini"><a style="color:var(--gold2)" href="https://www.usgs.gov/programs/mineral-resources-program/mineral-resources-data" target="_blank" rel="noopener noreferrer">USGS Mineral Resources Data</a> includes links to global mineral-deposit datasets. <a style="color:var(--gold2)" href="https://www.gia.edu/colored-stone-research" target="_blank" rel="noopener noreferrer">GIA Colored Stone Research</a> provides research on gem sources and geographic-origin assessment. Source availability and licensing must be checked before integrating datasets.</p></div>
+</div>
 </section>
 <section id="about">
 <div class="card"><h3>ℹ️ About Crystal Dive</h3><p>Crystal Dive Global is a premium gemological aid for collectors, jewelers and buyers. Uses hydrostatic SG method and gemological data to give a guide, not a certificate.</p><p><b>📱 App Version 1.0</b><br><a href="https://crystaldive-global.github.io/crystal-dive-global/" target="_blank" class="btn ghost">🌐 Visit Our Web Page</a> <a href="https://crystaldive-global.github.io/crystal-dive-global/" target="_blank" class="btn ghost">📞 Contact - Goes to Web Page</a> <button class="btn ghost" onclick="shareApp()">📤 Share App</button></p></div>
@@ -772,6 +801,8 @@ function cdIdentify(){
  out.innerHTML=scored.map((g,i)=>'<div style="background:#1e293b;padding:12px;border-radius:10px;margin-top:8px"><b>#'+(i+1)+' '+escapeHTML(g.name)+' — '+g.score+'% property match</b><br><span style="font-size:12px;opacity:.8">RI '+g.ri+'</span></div>').join('')+'<p style="font-size:12px;opacity:.8;margin-top:12px">This is a ranking against the app reference data, not a probability of identity. Confirm with additional gemological tests; reference values should be independently verified.</p>';
 }
 </script>
+<script src="global-geology-data.js"></script>
+<script src="offline-field-tools.js"></script>
 <script src="crystal-dive-enhancements.js"></script>
 </body>
 </html>
