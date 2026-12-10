@@ -1,0 +1,37 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const path=require('node:path');
+const root=path.join(__dirname,'..');
+test('global occurrence starter data is source-linked and covers multiple world regions',()=>{
+  const sandbox={};sandbox.window=sandbox;sandbox.globalThis=sandbox;
+  vm.runInNewContext(fs.readFileSync(path.join(root,'global-geology-data.js'),'utf8'),sandbox);
+  const rows=sandbox.CD_GLOBAL_OCCURRENCES;
+  assert.ok(Array.isArray(rows)&&rows.length>=15);
+  const ids=rows.map(r=>r.id);
+  assert.equal(new Set(ids).size,ids.length,'occurrence IDs must be unique');
+  for(const r of rows){
+    for(const key of ['id','commodity','country','region','locality','setting','status','sourceTitle','sourceUrl'])assert.ok(typeof r[key]==='string'&&r[key].trim(),r.id+' missing '+key);
+    assert.match(r.sourceUrl,/^https:\/\//);
+    assert.match(r.status,/Source-backed/);
+  }
+  const regions=new Set(rows.map(r=>r.region));
+  for(const region of ['Africa','Asia','South America','North America','Oceania','Europe / Asia'])assert.ok(regions.has(region),'missing global region '+region);
+});
+test('offline field notebook and global occurrences are additive and keep existing app sections',()=>{
+  const html=fs.readFileSync(path.join(root,'app-new.html'),'utf8');
+  for(const id of ['sg','jewelry','identify','library','camera','collection','checklist','guide','about','field','occurrences'])assert.match(html,new RegExp('<section id="'+id+'"'));
+  assert.match(html,/id="t-field"/);assert.match(html,/id="t-occurrences"/);
+  assert.match(html,/global-geology-data\.js/);assert.match(html,/offline-field-tools\.js/);
+  const tools=fs.readFileSync(path.join(root,'offline-field-tools.js'),'utf8');
+  for(const field of ['fieldCountry','fieldLocality','fieldCoordinates','fieldLithology','fieldMinerals','fieldObservations','fieldNotes'])assert.ok(tools.includes(field)||html.includes('id="'+field+'"'),'missing field '+field);
+  assert.match(tools,/localStorage/);assert.match(tools,/exportJSON/);assert.match(tools,/exportCSV/);
+});
+test('service worker precaches offline shell and avoids intercepting cross-origin requests',()=>{
+  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+  for(const asset of ['app-new.html','scientific-core.js','global-geology-data.js','offline-field-tools.js'])assert.ok(sw.includes(asset));
+  assert.match(sw,/url\.origin!==self\.location\.origin/);
+  assert.match(sw,/caches\.match/);
+});
