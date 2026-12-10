@@ -35,3 +35,14 @@ test('service worker precaches offline shell and avoids intercepting cross-origi
   assert.match(sw,/url\.origin!==self\.location\.origin/);
   assert.match(sw,/caches\.match/);
 });
+
+test('new offline JavaScript assets parse without syntax errors',()=>{
+  for(const file of ['global-geology-data.js','offline-field-tools.js','sw.js']){
+    const source=fs.readFileSync(path.join(root,file),'utf8');
+    assert.doesNotThrow(()=>new vm.Script(source,{filename:file}),file+' syntax');
+  }
+  const html=fs.readFileSync(path.join(root,'app-new.html'),'utf8');
+  const scripts=[...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1]).filter(x=>x.trim());
+  assert.ok(scripts.length>0,'expected inline scripts');
+  scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'app-new-inline-'+i+'.js'})));
+});
