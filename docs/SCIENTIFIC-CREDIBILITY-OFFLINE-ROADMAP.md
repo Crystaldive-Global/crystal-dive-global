@@ -15,6 +15,17 @@
 
 Keep the current Crystal SG Test, Jewelry SG Test, Identify By SG, Crystal Library, Camera Scan, My Collection, Fake vs Real, Guide & FAQ, and About/Legal/Contact sections. Preserve the existing app entry points and behavior unless a test demonstrates a defect and the change is reviewed. The existing production branch and deployment must remain untouched during this plan.
 
+## Implementation checkpoint — review branch
+
+Implemented as an additive first increment:
+- Added an offline field notebook in `app-new.html` with local-only records, manual optional coordinates, edit/delete, and JSON/CSV export.
+- Added a source-linked global occurrence starter index spanning multiple world regions; current entries are regional coloured-stone summaries, not an exhaustive global mineral-deposit database.
+- Updated the service worker to precache the app shell and new data/tools assets, and made the PWA manifest paths deployment-relative.
+- Added a server-side `POST /api/mineral-vision` endpoint that requires a server-side `OPENAI_API_KEY`, validates image signatures/types and size, and returns preliminary visual candidates with limitations.
+- Added tests for global coverage, additive UI sections, offline assets, and JavaScript syntax; CI also compiles the backend Python file.
+
+Not yet completed or proven: live browser/Android and airplane-mode tests, server deployment and secret configuration, end-to-end AI-provider tests, source-by-source validation of all existing mineral records, and a comprehensive worldwide mineral/ore/deposit inventory. The AI feature will not operate until the backend is deployed with valid configuration. See [AI Vision Setup](AI-VISION-SETUP.md).
+
 ## Phase 0 — Baseline, safety and regression inventory
 
 1. Record the current review-branch commit and enumerate app tabs, script dependencies, data storage, API routes, and deployment entry points.
