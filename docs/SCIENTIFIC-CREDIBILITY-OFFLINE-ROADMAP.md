@@ -8,6 +8,7 @@
 - **First priority:** scientific accuracy and professional credibility.
 - **Audience:** students, collectors, geologists, and trained professionals equally.
 - **Offline strategy:** the mineral reference library and field records work offline; AI image analysis runs only when a network connection and configured service are available.
+- **Geographic scope:** global coverage across world regions, not an Africa-only catalogue. Apply the same evidence, source, uncertainty, licensing, and verification requirements to every region and subscriber.
 - **Compatibility:** preserve the current dark/gold design and existing verified features. Prefer small, reversible changes over a rewrite.
 
 ## Existing app surface to preserve
@@ -45,6 +46,14 @@ Keep the current Crystal SG Test, Jewelry SG Test, Identify By SG, Crystal Libra
 6. Add database schema tests, required-field checks, range checks, duplicate detection and sample citation coverage checks.
 
 **Acceptance:** database validation is automated; each published record has a clear verification status; unverified records are visibly distinguished.
+
+## Global mineral and geological occurrence standard
+
+The occurrence catalogue is global by design and must not privilege one continent in coverage, discoverability, or subscriber access. The initial UI uses source-linked regional gemstone summaries across Africa, Asia, Europe/Asia, North America, South America, and Oceania. These are explicitly labelled starter summaries, not an exhaustive deposit inventory or proof of an individual specimen's geographic origin.
+
+For future entries, record: stable record ID; commodity/mineral; country and locality with administrative naming; coordinates only when supported and safe to publish; deposit/host-rock or geological setting; occurrence type (reported, documented, historical, producing, or resource assessment); evidence date; source title, URL, author/agency, and access date; source/licence terms; verification status; and uncertainty/limitations. Separate mineral occurrence, mine, mineral district, resource estimate, production site, and gemstone-origin assessment. Never infer reserves, economic viability, active operations, or specimen origin from a locality summary.
+
+Use internationally relevant source collections, including USGS Mineral Resources Data and GIA research where appropriate, and relevant national geological surveys, peer-reviewed publications, and recognized mineralogical references. Validate source licensing and attribution before importing data. Keep coverage gaps visible; do not fill them with invented or unsourced locations. All subscribers should have equivalent access to the same global reference catalogue unless an explicitly documented product tier says otherwise.
 
 ## Phase 3 — Offline mineral library and field notebook
 
