@@ -42,7 +42,15 @@ test('new offline JavaScript assets parse without syntax errors',()=>{
     assert.doesNotThrow(()=>new vm.Script(source,{filename:file}),file+' syntax');
   }
   const html=fs.readFileSync(path.join(root,'app-new.html'),'utf8');
-  const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(x=>x.trim());
+  const scripts=[];
+  let rest=html;
+  while(rest.includes('<script')){
+    rest=rest.slice(rest.indexOf('<script')+7);
+    const openEnd=rest.indexOf('>');if(openEnd<0)break;
+    const attrs=rest.slice(0,openEnd),close=rest.indexOf('</script>');if(close<0)break;
+    const body=rest.slice(openEnd+1,close);if(!attrs.includes('src=')&&body.trim())scripts.push(body);
+    rest=rest.slice(close+9);
+  }
   assert.ok(scripts.length>0,'expected inline scripts');
   scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'app-new-inline-'+i+'.js'})));
 });
