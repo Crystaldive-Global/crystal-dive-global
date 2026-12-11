@@ -130,3 +130,11 @@ Before any merge or production release:
 - No claim of laboratory-grade or certified identification.
 - No automatic upload of field coordinates.
 - No production deployment, merge to `main`, or disruption to existing closed testing without explicit approval.
+
+
+## Optional email backup implementation checkpoint
+
+- Added optional passwordless email sign-in UI and an explicit user-triggered cloud backup/restore client on the review branch.
+- First backup schema covers only the local field notebook (`cd_field_records_v1`) and saved collection (`cd_saved`); no background sync, photo upload, or backup history.
+- Added Supabase table/RLS SQL, blank public-client configuration placeholders, and setup/privacy/release-gate documentation.
+- **Not production-ready yet:** Supabase project URL/public anon key, Auth redirect/email delivery, and SQL setup must be configured by the owner; then test backup/restore, RLS isolation, Android link handling, and offline behavior on preview. Never use a service-role key in browser code. Do not merge or deploy without explicit approval.
