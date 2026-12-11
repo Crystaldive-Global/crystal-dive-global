@@ -1,0 +1,7 @@
+{
+  "name": "crystal-dive-global-validation",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}
