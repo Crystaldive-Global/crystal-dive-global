@@ -2,7 +2,7 @@
 'use strict';
 const CFG=window.CD_ACCOUNT_BACKUP_CONFIG||{};
 const el=id=>document.getElementById(id);
-const FIELD_KEY='cd_field_records_v1', SAVED_KEY='cd_saved';
+const FIELD_KEY='cd_field_records_v1', SAVED_KEY='cd_saved', PROMPT_KEY='cd_backup_prompt_dismissed_v1';
 let client=null, currentUser=null, busy=false;
 const setStatus=(message,isError=false)=>{const node=el('accountStatus');if(node){node.textContent=message;node.className=isError?'warn':'mini';}};
 const configured=()=>Boolean(CFG.supabaseUrl&&CFG.supabaseAnonKey&&window.supabase&&window.supabase.createClient);
@@ -17,6 +17,7 @@ function render(){
  if(actions)actions.hidden=!currentUser;
  const form=el('accountSignInForm');if(form)form.hidden=!configured()||!!currentUser;
  const configuredNotice=el('accountConfigNotice');if(configuredNotice)configuredNotice.hidden=configured();
+ const prompt=el('accountPrompt');if(prompt)prompt.hidden=!configured()||localStorage.getItem(PROMPT_KEY)==='1';
 }
 async function init(){
  if(!configured()){setStatus('Cloud backup is not configured yet. Local records remain available; use Export JSON for a manual backup.');render();return;}
@@ -42,7 +43,8 @@ async function restore(){if(!client||!currentUser||busy)return;if(!confirm('Rest
  setStatus('Backup restored from '+new Date(data.updated_at).toLocaleString()+'. Reload the app if saved results do not refresh.');
  }catch(e){setStatus('Restore failed. No local records were intentionally changed unless the restore completed; check setup and retry.',true);}finally{busy=false;}}
 async function signOut(){if(!client||busy)return;const ok=confirm('Sign out of Crystal Dive Global on this device? Local records will remain here.');if(!ok)return;try{const {error}=await client.auth.signOut();if(error)throw error;currentUser=null;render();setStatus('Signed out. Local records remain on this device.');}catch(e){setStatus('Could not sign out. Please retry.',true);}}
+function dismissPrompt(){try{localStorage.setItem(PROMPT_KEY,'1')}catch(_){}const p=el('accountPrompt');if(p)p.hidden=true;}
 function exportLocal(){const blob=new Blob([JSON.stringify(readLocal(),null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='crystal-dive-global-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-window.CDAccountBackup={signIn,backup,restore,signOut,exportLocal,init};
+window.CDAccountBackup={signIn,backup,restore,signOut,exportLocal,dismissPrompt,init};
 document.addEventListener('DOMContentLoaded',init);
 })();
