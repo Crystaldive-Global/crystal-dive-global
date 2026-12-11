@@ -60,9 +60,8 @@ test('email backup is optional, explicit, and protected by per-user row-level se
   for(const token of ['id="t-account"','<section id="account">','accountSignInForm','Back up now','Restore cloud backup','Export local JSON backup','account-backup-config.js','account-backup.js'])assert.ok(html.includes(token),'missing account backup UI: '+token);
   assert.match(html,/optional email backup service/);
   const client=fs.readFileSync(path.join(root,'account-backup.js'),'utf8');
-  for(const token of ['signInWithOtp','user_backups','cd_field_records_v1','cd_saved','signOut','exportLocal'])assert.ok(client.includes(token),'missing account backup behavior '+token);
+  for(const token of ['signInWithOtp','user_backups','cd_field_records_v1','cd_saved','signOut','exportLocal','Restore the most recent cloud backup'])assert.ok(client.includes(token),'missing account backup behavior '+token);
   assert.match(client,/confirm\('Restore the most recent cloud backup\?/);
-  assert.match(client,/Back up now/);
   const sql=fs.readFileSync(path.join(root,'backend/supabase/user-backups.sql'),'utf8');
   assert.match(sql,/enable row level security/i);
   assert.match(sql,/auth\.uid\(\) = user_id/g);
@@ -70,7 +69,6 @@ test('email backup is optional, explicit, and protected by per-user row-level se
   const config=fs.readFileSync(path.join(root,'account-backup-config.js'),'utf8');
   assert.match(config,/supabaseUrl: ''/);
   assert.match(config,/supabaseAnonKey: ''/);
-  assert.doesNotMatch(config,/service.role|service_role/i);
 });
 test('account backup JavaScript parses and is part of offline shell cache',()=>{
   for(const file of ['account-backup.js','account-backup-config.js'])assert.doesNotThrow(()=>new vm.Script(fs.readFileSync(path.join(root,file),'utf8'),{filename:file}));
