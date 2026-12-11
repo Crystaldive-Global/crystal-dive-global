@@ -53,6 +53,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:24px;line-hei
 <button onclick="show('guide')" id="t-guide">📖 Guide & FAQ</button>
 <button onclick="show('field')" id="t-field">🧭 Field Notebook</button>
 <button onclick="show('occurrences')" id="t-occurrences">🌍 Global Occurrences</button>
+<button onclick="show('account')" id="t-account">☁️ Email & Backup</button>
 <button onclick="show('about')" id="t-about">ℹ️ About • Legal • Contact</button>
 </div>
 <section id="sg" class="active">
@@ -164,9 +165,25 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:24px;line-hei
 <div class="result"><b>Global data sources for future expansion</b><p class="mini"><a style="color:var(--gold2)" href="https://www.usgs.gov/programs/mineral-resources-program/mineral-resources-data" target="_blank" rel="noopener noreferrer">USGS Mineral Resources Data</a> includes links to global mineral-deposit datasets. <a style="color:var(--gold2)" href="https://www.gia.edu/colored-stone-research" target="_blank" rel="noopener noreferrer">GIA Colored Stone Research</a> provides research on gem sources and geographic-origin assessment. Source availability and licensing must be checked before integrating datasets.</p></div>
 </div>
 </section>
+<section id="account">
+<div class="card"><h3>☁️ Protect Your Geological Records</h3><p>Optional email sign-in lets you back up supported saved records and restore them on another device. You can continue using the app offline without an account.</p><p class="mini">Cloud upload happens only when you choose “Back up now”. The first version covers the field notebook and saved collection; photographs and all app settings are not included.</p>
+<div class="result"><b id="accountState">Checking account setup…</b><p id="accountConfigNotice" class="warn" hidden>Cloud backup is not configured. Local features still work. An administrator must configure Supabase before sign-in can be used.</p><p id="accountStatus" class="mini" role="status" aria-live="polite">Preparing account service…</p></div>
+<form id="accountSignInForm" onsubmit="CDAccountBackup.signIn(event)">
+<label for="accountEmail">Email address</label><input id="accountEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+<button class="btn" type="submit">Send secure sign-in link</button>
+</form>
+<div id="accountActions" hidden>
+<button class="btn" type="button" onclick="CDAccountBackup.backup()">☁️ Back up now</button>
+<button class="btn ghost" type="button" onclick="CDAccountBackup.restore()">Restore cloud backup</button>
+<button class="btn ghost" type="button" onclick="CDAccountBackup.exportLocal()">Export local JSON backup</button>
+<button class="btn ghost" type="button" onclick="CDAccountBackup.signOut()">Sign out</button>
+</div>
+</div>
+<div class="card"><h3>🔐 Privacy and limitations</h3><p>Only the supported local field notebook and saved collection are sent when you manually start a backup. Field records may contain sensitive site coordinates, so review them before uploading. This first version stores one latest backup per account; it does not automatically merge changes or upload photographs.</p><p class="mini">Use Export local JSON to keep a separate copy. Do not use cloud backup until the account service has been configured and tested.</p></div>
+</section>
 <section id="about">
 <div class="card"><h3>ℹ️ About Crystal Dive</h3><p>Crystal Dive Global is a premium gemological aid for collectors, jewelers and buyers. Uses hydrostatic SG method and gemological data to give a guide, not a certificate.</p><p><b>📱 App Version 1.0</b><br><a href="https://crystaldive-global.github.io/crystal-dive-global/" target="_blank" class="btn ghost">🌐 Visit Our Web Page</a> <a href="https://crystaldive-global.github.io/crystal-dive-global/" target="_blank" class="btn ghost">📞 Contact - Goes to Web Page</a> <button class="btn ghost" onclick="shareApp()">📤 Share App</button></p></div>
-<div class="card"><h3>🔒 Privacy Policy</h3><p>We do not collect personal data. Tests stored only on your device. Photos not uploaded. No email in app.</p><h3>📜 Terms of Use</h3><p>Use for educational and guide purposes. You are responsible for buying decisions.</p><h3>⚠️ Disclaimer</h3><p>SG is a guide, not a lab certificate. For legal or high-value decisions, use a certified gemological laboratory.</p></div>
+<div class="card"><h3>🔒 Privacy Policy</h3><p>Core tools and local records work without an account. If the optional email backup service is configured and you choose to sign in and back up, the supported field notebook and saved collection are sent to the configured cloud provider. Photos are not included in this first backup. Review the separate privacy notice before enabling cloud features.</p><h3>📜 Terms of Use</h3><p>Use for educational and guide purposes. You are responsible for buying decisions.</p><h3>⚠️ Disclaimer</h3><p>SG is a guide, not a lab certificate. For legal or high-value decisions, use a certified gemological laboratory.</p></div>
 </section>
 </div>
 <footer>Crystal Dive Global • Gemological Standard Aid • SG is a guide, not a lab certificate • <a href="https://crystaldive-global.github.io/crystal-dive-global/" style="color:var(--gold)">Visit Our Web Page</a></footer>
@@ -802,6 +819,9 @@ function cdIdentify(){
 }
 </script>
 <script src="global-geology-data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="account-backup-config.js"></script>
+<script src="account-backup.js"></script>
 <script src="offline-field-tools.js"></script>
 <script src="crystal-dive-enhancements.js"></script>
 </body>
