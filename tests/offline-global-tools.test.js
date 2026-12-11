@@ -57,10 +57,10 @@ test('new offline JavaScript assets parse without syntax errors',()=>{
 
 test('email backup is optional, explicit, and protected by per-user row-level security',()=>{
   const html=fs.readFileSync(path.join(root,'app-new.html'),'utf8');
-  for(const token of ['id="t-account"','<section id="account">','accountSignInForm','Back up now','Restore cloud backup','Export local JSON backup','account-backup-config.js','account-backup.js'])assert.ok(html.includes(token),'missing account backup UI: '+token);
+  for(const token of ['id="t-account"','id="accountPrompt"','<section id="account">','accountSignInForm','Back up now','Restore cloud backup','Export local JSON backup','account-backup-config.js','account-backup.js'])assert.ok(html.includes(token),'missing account backup UI: '+token);
   assert.match(html,/optional email backup service/);
   const client=fs.readFileSync(path.join(root,'account-backup.js'),'utf8');
-  for(const token of ['signInWithOtp','user_backups','cd_field_records_v1','cd_saved','signOut','exportLocal','Restore the most recent cloud backup'])assert.ok(client.includes(token),'missing account backup behavior '+token);
+  for(const token of ['signInWithOtp','dismissPrompt','user_backups','cd_field_records_v1','cd_saved','signOut','exportLocal','Restore the most recent cloud backup'])assert.ok(client.includes(token),'missing account backup behavior '+token);
   assert.match(client,/confirm\('Restore the most recent cloud backup\?/);
   const sql=fs.readFileSync(path.join(root,'backend/supabase/user-backups.sql'),'utf8');
   assert.match(sql,/enable row level security/i);
