@@ -1,7 +1,7 @@
 'use strict';
 const CACHE_NAME='cdg-offline-shell-v1';
 const BASE=self.registration.scope;
-const ASSET_PATHS=['app-new.html','scientific-core.js','crystal-dive-enhancements.js','global-geology-data.js','offline-field-tools.js','manifest.json','icon-192.png','icon-512.png'];
+const ASSET_PATHS=['app-new.html','scientific-core.js','crystal-dive-enhancements.js','global-geology-data.js','offline-field-tools.js','account-backup-config.js','account-backup.js','manifest.json','icon-192.png','icon-512.png'];
 const ASSETS=ASSET_PATHS.map(p=>new URL(p,BASE).href);
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
