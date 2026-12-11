@@ -42,6 +42,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:24px;line-hei
 <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="show('sg')">Start SG Test →</button><button class="btn ghost" onclick="show('library')">Browse Library</button><a class="btn ghost" href="crystaldive-global.github.io/crystal-dive-global/" target="_blank">🌐 Visit Our Web Page</a></div>
 <div style="display:flex;gap:18px;margin-top:16px;flex-wrap:wrap"><div><b id="countLabel">-- Gemstones</b><div class="mini">All Gemstones Library</div></div><div><b>Repeatability check</b><div class="mini">No universal SG tolerance</div></div><div><b>Real Density Table</b><div class="mini">Water Temp Corrected</div></div></div>
 </div>
+<div id="accountPrompt" class="card" hidden><h3>☁️ Keep your records safe</h3><p>Sign in with email to back up your saved collection and field notebook, then restore them on another device.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" onclick="show('account')">Set up backup</button><button class="btn ghost" type="button" onclick="CDAccountBackup.dismissPrompt()">Not now</button></div></div>
 <div class="tabs">
 <button onclick="show('sg')" id="t-sg" class="active">💎 Crystal SG Test</button>
 <button onclick="show('jewelry')" id="t-jewelry">💍 Jewelry SG Test</button>
