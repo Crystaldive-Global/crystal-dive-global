@@ -15,7 +15,7 @@ function render(){
  if(state)state.textContent=currentUser?'Signed in as '+currentUser.email:'Not signed in';
  if(email&&currentUser)email.value=currentUser.email||'';
  if(actions)actions.hidden=!currentUser;
- const form=el('accountSignInForm');if(form)form.hidden=!!currentUser;
+ const form=el('accountSignInForm');if(form)form.hidden=!configured()||!!currentUser;
  const configuredNotice=el('accountConfigNotice');if(configuredNotice)configuredNotice.hidden=configured();
 }
 async function init(){
