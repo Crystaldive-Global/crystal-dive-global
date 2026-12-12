@@ -143,17 +143,14 @@
 
   function installVisionControls() {
     const quality=document.getElementById("cameraQuality"), matches=document.getElementById("cameraMatches");
-    if (!quality || !matches || document.getElementById("visionEndpoint") || document.getElementById("cdVisionEndpoint")) return;
+    if (!quality || !matches || document.getElementById("cdVisionStatus")) return;
     const panel=document.createElement("div");
     panel.className="result";
     panel.style.marginTop="12px";
-    panel.innerHTML='<h4>AI Vision Analysis</h4><p class="mini">Connect a secure server-side vision model. Do not put API keys in this page. Without a configured endpoint, the app will not claim to perform AI recognition.</p>' +
-      '<label for="cdVisionEndpoint">Vision API endpoint (HTTPS)</label><input id="cdVisionEndpoint" type="url" placeholder="https://your-secure-service.example/analyze">' +
-      '<button class="btn" id="cdVisionRun" type="button">Analyze photo with AI</button><div id="cdVisionStatus" class="mini" aria-live="polite"></div>';
+    panel.innerHTML='<h4>AI Vision Analysis</h4><p class="mini">Cloud AI identification is temporarily unavailable while the service is not funded and configured. No payment or API key is needed for the free tools below: photo-quality guidance, observed-colour matching, mineral reference profiles, and the SG test.</p>' +
+      '<p class="mini">A photograph alone cannot confirm mineral identity, treatment, origin, or authenticity. Treat all visual matches as preliminary and verify with physical tests or a qualified laboratory when needed.</p>' +
+      '<div id="cdVisionStatus" class="mini" role="status" aria-live="polite">Cloud AI is paused. Free camera guidance remains available.</div>';
     quality.insertAdjacentElement("afterend",panel);
-    const endpointField = document.getElementById("cdVisionEndpoint");
-    if (endpointField && typeof location !== "undefined" && location.protocol === "https:") endpointField.value = location.origin + "/api/mineral-vision";
-    document.getElementById("cdVisionRun").addEventListener("click", runVision);
   }
   async function runVision() {
     const input=document.getElementById("cameraFile"), file=input && input.files && input.files[0];
