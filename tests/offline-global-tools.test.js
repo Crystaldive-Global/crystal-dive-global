@@ -75,3 +75,16 @@ test('account backup JavaScript parses and is part of offline shell cache',()=>{
   const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
   assert.match(sw,/account-backup\.js/);assert.match(sw,/account-backup-config\.js/);
 });
+
+test('camera screen explains unpaid AI is paused and keeps free guided tools available',()=>{
+  const html=fs.readFileSync(path.join(root,'app-new.html'),'utf8');
+  const enhancements=fs.readFileSync(path.join(root,'crystal-dive-enhancements.js'),'utf8');
+  assert.match(html,/id="cameraFile"/);
+  assert.match(html,/id="cameraQuality"/);
+  assert.match(html,/matchCameraCandidates\(\)/);
+  assert.match(enhancements,/Cloud AI identification is temporarily unavailable/);
+  assert.match(enhancements,/No payment or API key is needed for the free tools/);
+  assert.match(enhancements,/function installVisionControls\(\)/);
+  assert.doesNotMatch(enhancements,/id="cdVisionEndpoint"/);
+  assert.doesNotMatch(enhancements,/id="cdVisionRun"/);
+});
