@@ -111,12 +111,9 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:24px;line-hei
 <div id="cameraQuality" class="mini" aria-live="polite"></div>
 <div class="result" style="margin-top:14px">
 <h3>🤖 AI Vision Analysis</h3>
-<p class="mini">Optional server-side image analysis. Results are preliminary visual suggestions, not confirmed gem identification.</p>
-<label for="visionEndpoint">Vision API endpoint (HTTPS)</label>
-<input id="visionEndpoint" type="url" value="https://crystal-dive-global.vercel.app/api/vision/analyze" autocomplete="url" spellcheck="false">
-<button class="btn" id="visionAnalyzeBtn" type="button" onclick="analyzeCameraWithAI()">Analyze photo with AI</button>
-<div id="visionStatus" class="mini" role="status" aria-live="polite">Choose or capture a specimen photo first.</div>
-<div id="visionResult" aria-live="polite"></div>
+<p class="mini">Cloud AI identification is temporarily paused while its paid service is not configured. You can still use free photo-quality checks, observed-colour matching, mineral reference profiles, and the Specific Gravity (SG) test—no payment or API key is needed for these tools.</p>
+<p class="mini">A photograph alone cannot confirm mineral identity, treatment, origin, or authenticity. Treat visual matches as preliminary and verify with physical tests or a qualified laboratory when needed.</p>
+<div id="cdVisionStatus" class="mini" role="status" aria-live="polite">Cloud AI is paused. Free camera guidance remains available.</div>
 </div>
 <label for="scanColor">Observed colour (choose what you see)</label><select id="scanColor"><option value="">Select colour...</option><option>Red</option><option>Pink</option><option>Blue</option><option>Green</option><option>Yellow</option><option>Orange</option><option>Purple</option><option>White</option><option>Black</option><option>Brown</option><option>Colorless</option><option>Colourless</option></select>
 <button class="btn" onclick="matchCameraCandidates()">Find possible colour matches →</button>
